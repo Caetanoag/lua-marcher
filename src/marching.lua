@@ -86,16 +86,14 @@ function MarchingSquares:encodeCells(classifiedSamples)
 	end
 	return result
 end
-
----@class Segment
----@field start Vector2
----@field finish Vector2
-
+---Returns the start and finish of an edge based on the
+---identifier and coordinates
 ---@param x integer Cell column
 ---@param y integer Cell row
----@param edge integer Edge identifier
----@return Vector2
-function MarchingSquares:getEdgeMidpoint(x, y, edge)
+---@param edge integer Cell edge identifier
+---@return Sample start
+---@return Sample finish
+function MarchingSquares:getEdgePoints(x, y, edge)
 	local tl = self.samples[y][x]
 	local tr = self.samples[y][x + 1]
 	local bl = self.samples[y + 1][x]
@@ -112,9 +110,23 @@ function MarchingSquares:getEdgeMidpoint(x, y, edge)
 	else
 		error(string.format("[ERROR] Invalid edge identifier %s", edge), 2)
 	end
+	return a, b
+end
+
+---@class Segment
+---@field start Vector2
+---@field finish Vector2
+
+---@param x integer Cell column
+---@param y integer Cell row
+---@param edge integer Edge identifier
+---@return Vector2
+function MarchingSquares:getEdgeMidpoint(x, y, edge)
+	local a, b = self:getEdgePoints(x, y, edge)
 	return Vector2:new((a.x + b.x) / 2, (a.y + b.y) / 2)
 end
 
+function MarchingSquares:getEdgeLinearPoint(x, y, edge) end
 ---@param target number
 ---@return Segment[]
 function MarchingSquares:extractContour(target)
