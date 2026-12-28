@@ -36,13 +36,13 @@ Rectangle.__index = Rectangle
 ---@param height number Positive height of the rectangle.
 ---@return Rectangle rect New instance.
 function Rectangle:new(position, width, height)
-    assert(width > 0, "Width deve ser positivo")
-    assert(height > 0, "Height deve ser positivo")
-    return setmetatable({
-        position = position:clone(),
-        width = width,
-        height = height,
-    }, self)
+	assert(width > 0, "Width deve ser positivo")
+	assert(height > 0, "Height deve ser positivo")
+	return setmetatable({
+		position = position:clone(),
+		width = width,
+		height = height,
+	}, self)
 end
 
 --- Calculates the rectangle's area by multiplying width by height.
@@ -54,7 +54,7 @@ end
 --- ```
 ---@return number area Area in square units.
 function Rectangle:area()
-    return self.width * self.height
+	return self.width * self.height
 end
 
 --- Calculates the rectangle's perimeter using 2 × (width + height).
@@ -66,7 +66,7 @@ end
 --- ```
 ---@return number perimeter Length of the rectangle's boundary.
 function Rectangle:perimeter()
-    return self.width * 2 + self.height * 2
+	return self.width * 2 + self.height * 2
 end
 
 --- Calculates the center of the rectangle.
@@ -81,11 +81,7 @@ end
 --- ```
 ---@return Vector2 center Center in Cartesian coordinates.
 function Rectangle:center()
-    return self.position
-        + Vector2:new(
-            self.width / 2,
-            self.height / 2
-        )
+	return self.position + Vector2:new(self.width / 2, self.height / 2)
 end
 
 --- Checks whether a point lies inside the rectangle.
@@ -103,11 +99,10 @@ end
 ---@param point Vector2 Point to check.
 ---@return boolean contains True if the point is inside the rectangle.
 function Rectangle:contains(point)
-    return point.x > self.position.x
-        and point.x < self.position.x + self.width
-        and point.y > self.position.y
-        and point.y
-            < self.position.y + self.height
+	return point.x > self.position.x
+		and point.x < self.position.x + self.width
+		and point.y > self.position.y
+		and point.y < self.position.y + self.height
 end
 
 --- Checks whether two rectangles overlap.
@@ -127,12 +122,10 @@ end
 ---@param other Rectangle Rectangle to check against.
 ---@return boolean intersects True if the overlap has positive area.
 function Rectangle:intersects(other)
-    return self.position.x
-            < other.position.x + other.width
-        and self.position.x + self.width > other.position.x
-        and self.position.y < other.position.y + other.height
-        and self.position.y + self.height
-            > other.position.y
+	return self.position.x < other.position.x + other.width
+		and self.position.x + self.width > other.position.x
+		and self.position.y < other.position.y + other.height
+		and self.position.y + self.height > other.position.y
 end
 
 --- Creates an independent copy of the rectangle.
@@ -149,11 +142,7 @@ end
 --- ```
 ---@return Rectangle copy Independent copy.
 function Rectangle:clone()
-    return Rectangle:new(
-        self.position,
-        self.width,
-        self.height
-    )
+	return Rectangle:new(self.position, self.width, self.height)
 end
 
 --- Returns the rectangle's dimensions as a new vector.
@@ -167,7 +156,7 @@ end
 --- ```
 ---@return Vector2 size Vector containing the width and height.
 function Rectangle:size()
-    return Vector2:new(self.width, self.height)
+	return Vector2:new(self.width, self.height)
 end
 
 --- Translates the rectangle without changing its dimensions.
@@ -185,11 +174,7 @@ end
 ---@param vector2 Vector2|number Per-axis or scalar offset.
 ---@return Rectangle rect Translated rectangle.
 function Rectangle:translate(vector2)
-    return Rectangle:new(
-        self.position + vector2,
-        self.width,
-        self.height
-    )
+	return Rectangle:new(self.position + vector2, self.width, self.height)
 end
 
 --- Creates a rectangle from its center and dimensions.
@@ -200,7 +185,7 @@ end
 ---
 --- ### Example
 --- ```lua
---- local rect = Rectangle.fromCenter(Vector2:new(10, 20), 6, 4)
+--- local rect = Rectangle:fromCenter(Vector2:new(10, 20), 6, 4)
 --- print(rect.position) -- Vector2(7, 18)
 --- print(rect:center()) -- Vector2(10, 20)
 --- ```
@@ -208,19 +193,8 @@ end
 ---@param width number Positive width of the rectangle.
 ---@param height number Positive height of the rectangle.
 ---@return Rectangle rect Rectangle with the specified center.
-function Rectangle.fromCenter(
-    center,
-    width,
-    height
-)
-    return Rectangle:new(
-        Vector2:new(
-            center.x - width / 2,
-            center.y - height / 2
-        ),
-        width,
-        height
-    )
+function Rectangle:fromCenter(center, width, height)
+	return Rectangle:new(Vector2:new(center.x - width / 2, center.y - height / 2), width, height)
 end
 
 --- Compares two rectangles for exact equality with `==`.
@@ -238,9 +212,7 @@ end
 ---@param b Rectangle Second rectangle.
 ---@return boolean equal True if the position and dimensions are equal.
 function Rectangle.__eq(a, b)
-    return a.width == b.width
-        and a.position == b.position
-        and a.height == b.height
+	return a.width == b.width and a.position == b.position and a.height == b.height
 end
 
 --- Multiplies the rectangle's width and height by a factor.
@@ -261,19 +233,9 @@ end
 ---@param x number Strictly positive scale factor.
 ---@return Rectangle newRectangle New rectangle with the scaled dimensions.
 function Rectangle.__mul(rect, x)
-    assert(
-        type(x) == "number",
-        "O fator deve ser um número"
-    )
-    assert(
-        x >= 0,
-        "O fator deve ser um número não negativo"
-    )
-    return Rectangle:new(
-        rect.position,
-        rect.width * x,
-        rect.height * x
-    )
+	assert(type(x) == "number", "O fator deve ser um número")
+	assert(x >= 0, "O fator deve ser um número não negativo")
+	return Rectangle:new(rect.position, rect.width * x, rect.height * x)
 end
 
 --- Converts the rectangle to a string with `tostring`.
@@ -289,13 +251,7 @@ end
 ---@param rect Rectangle Rectangle to format.
 ---@return string text String representation of the rectangle.
 function Rectangle.__tostring(rect)
-    return string.format(
-        "Rectangle(%g, %g, %g, %g)",
-        rect.position.x,
-        rect.position.y,
-        rect.width,
-        rect.height
-    )
+	return string.format("Rectangle(%g, %g, %g, %g)", rect.position.x, rect.position.y, rect.width, rect.height)
 end
 
 --- Translates the rectangle by adding an offset with `+`.
@@ -312,7 +268,7 @@ end
 ---@param b Vector2|number Offset to add.
 ---@return Rectangle rect Translated rectangle.
 function Rectangle.__add(a, b)
-    return a:translate(b)
+	return a:translate(b)
 end
 
 --- Translates the rectangle by subtracting an offset with `-`.
@@ -329,7 +285,7 @@ end
 ---@param b Vector2|number Offset to subtract.
 ---@return Rectangle rect Translated rectangle.
 function Rectangle.__sub(a, b)
-    return a:translate(-b)
+	return a:translate(-b)
 end
 
 return Rectangle
