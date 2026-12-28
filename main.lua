@@ -1,22 +1,25 @@
+--- ================= IMPORTS ===============================
+
 local Vector2 = require("src.geometry.vector2")
 local MarchingSquares = require("src.marching")
 local Sampler = require("src.sampler")
 local Circle = require("src.geometry.circle")
 local Viewport = require("src.gui.viewport")
 local Fonts = require("src.gui.fonts")
+local Metaballs = require("src.presets.metaballs")
+
+--- ================= SIMULATION SETTINGS ===================
+
+local CARTESIAN_INTERVAL = { -15, 15 }
+local ISOVALUE = 1
+local INTERPOLATE = true
+
+--- ================= VIEWPORT SETTINGS =====================
 
 local WORLD_SIZE = 600
 local PADDING = 40
 
-local viewport = Viewport:new(WORLD_SIZE, WORLD_SIZE + PADDING * 2)
-
-local headerText = love.graphics.newText(Fonts.michroma.medium, "Metaballs")
-
-local footerText = love.graphics.newText(Fonts.michroma.medium, "Marching Squares")
-
-love.graphics.setBackgroundColor(0, 0, 0, 1)
-
-local CARTESIAN_INTERVAL = { -15, 15 }
+--- ================= METABALLS PRESET ======================
 
 local balls = {
 	{ circle = Circle:new(2.5, Vector2:new(-1.8, 0)), speed = 6, velocity = Vector2:new(-1, 1):normalize() },
@@ -25,48 +28,40 @@ local balls = {
 	{ circle = Circle:new(4.2, Vector2:new(5.0, 0)), speed = 4, velocity = Vector2:new(1, 1):normalize() },
 }
 
-local function metaBallEquation(x, y)
-	local value = 0
+local metaballs = Metaballs:new(balls, CARTESIAN_INTERVAL)
 
-	for _, ball in ipairs(balls) do
-		local dx = x - ball.circle.center.x
-		local dy = y - ball.circle.center.y
-		local distanceSquared = dx ^ 2 + dy ^ 2
-
-		value = value + ball.circle.radius ^ 2 / (distanceSquared + 1e-6)
-	end
-
-	return value
+local function equation(x, y)
+	return metaballs:evaluate(x, y)
 end
+
+--- ================= VIEWPORT AND TEXT =====================
+
+local viewport = Viewport:new(WORLD_SIZE, WORLD_SIZE + PADDING * 2)
+local footerText = love.graphics.newText(
+	Fonts.michroma.medium,
+	"Marching Squares | " .. (INTERPOLATE and "Linear Interpolation" or "Midpoint Approach")
+)
+local headerText =
+	love.graphics.newText(Fonts.michroma.medium, string.format("Metaballs: %d | Isovalue: %.1f", #balls, ISOVALUE))
+love.graphics.setBackgroundColor(0, 0, 0, 1)
+
+--- ================= CONTOUR EXTRACTION STATE ===============
+
 local fieldSampler = Sampler:new()
-local samples = fieldSampler:sample2D(metaBallEquation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
-local segments = MarchingSquares:new(samples):extractContour(1)
+local segments = {}
 
-local function bounceAxis(position, velocity, radius, min, max)
-	if position + radius >= max then
-		return max - radius, -math.abs(velocity)
-	elseif position - radius <= min then
-		return min + radius, math.abs(velocity)
-	end
+--- ================= UPDATE ================================
 
-	return position, velocity
-end
 function love.update(dt)
-	for _, ball in ipairs(balls) do
-		local center = ball.circle.center
-		local radius = ball.circle.radius
+	metaballs:update(dt)
 
-		center.x, ball.velocity.x =
-			bounceAxis(center.x, ball.velocity.x, radius, CARTESIAN_INTERVAL[1], CARTESIAN_INTERVAL[2])
-
-		center.y, ball.velocity.y =
-			bounceAxis(center.y, ball.velocity.y, radius, CARTESIAN_INTERVAL[1], CARTESIAN_INTERVAL[2])
-		ball.circle.center = ball.circle.center + ball.velocity * ball.speed * dt
-	end
-	samples = fieldSampler:sample2D(metaBallEquation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
+	local samples = fieldSampler:sample2D(equation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
 
 	segments = MarchingSquares:new(samples):extractContour(1, true)
 end
+
+--- ================= RENDERING =============================
+
 function love.draw()
 	viewport:begin()
 
@@ -75,10 +70,12 @@ function love.draw()
 	local SCALE = WORLD_SIZE / domainSize
 	local center = viewport:center()
 
+	-- Cartesian coordinate transformation
 	love.graphics.push("all")
 	love.graphics.translate(center.x, center.y)
 	love.graphics.scale(SCALE, -SCALE)
 
+	-- Grid
 	love.graphics.setColor(0.15, 0.15, 0.15, 1)
 	love.graphics.setLineWidth(0.5 / SCALE)
 
@@ -86,6 +83,8 @@ function love.draw()
 		love.graphics.line(i, min, i, max)
 		love.graphics.line(min, i, max, i)
 	end
+
+	-- Coordinate axes and border
 	love.graphics.setColor(0.3, 0.3, 0.3, 1)
 	love.graphics.setLineWidth(1 / SCALE)
 
@@ -93,6 +92,7 @@ function love.draw()
 	love.graphics.line(0, min, 0, max)
 	love.graphics.rectangle("line", min, min, domainSize, domainSize)
 
+	-- Contours
 	love.graphics.setColor(0.36, 0.89, 0.83, 1)
 	love.graphics.setLineWidth(2 / SCALE)
 
@@ -102,6 +102,7 @@ function love.draw()
 
 	love.graphics.pop()
 
+	-- Header and footer
 	love.graphics.setColor(1, 1, 1, 1)
 
 	love.graphics.draw(headerText, (viewport.width - headerText:getWidth()) / 2, (PADDING - headerText:getHeight()) / 2)
