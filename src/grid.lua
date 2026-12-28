@@ -16,8 +16,8 @@ Grid.__index = Grid
 function Grid:new(width, height)
 	local points = {}
 	local squares = {}
-	for y = 0, height do
-		for x = 0, width do
+	for y = 1, height do
+		for x = 1, width do
 			points[#points + 1] = Vector2:new(x, y)
 			squares[y][x] = Rectangle:new(Vector2:new(x, y), 1, 1)
 		end
