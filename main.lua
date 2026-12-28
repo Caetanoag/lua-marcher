@@ -2,6 +2,20 @@ local Vector2 = require("src.geometry.vector2")
 local MarchingSquares = require("src.marching")
 local Sampler = require("src.sampler")
 local Circle = require("src.geometry.circle")
+local Viewport = require("src.gui.viewport")
+local Fonts = require("src.gui.fonts")
+
+local WORLD_SIZE = 600
+local PADDING = 40
+
+local viewport = Viewport:new(WORLD_SIZE, WORLD_SIZE + PADDING * 2)
+
+local headerText = love.graphics.newText(Fonts.michroma.medium, "Metaballs")
+
+local footerText = love.graphics.newText(Fonts.michroma.medium, "Marching Squares")
+
+love.graphics.setBackgroundColor(0, 0, 0, 1)
+
 local CARTESIAN_INTERVAL = { -15, 15 }
 
 local balls = {
@@ -49,17 +63,32 @@ function love.update(dt)
 	segments = MarchingSquares:new(samples):extractContour(1)
 end
 function love.draw()
-	local width, height = love.graphics.getDimensions()
-	local domainSize = CARTESIAN_INTERVAL[2] - CARTESIAN_INTERVAL[1]
-	local padding = 20
+	viewport:begin()
 
-	local SCALE = (math.min(width, height) - padding * 2) / domainSize
-	love.graphics.push()
+	local min, max = CARTESIAN_INTERVAL[1], CARTESIAN_INTERVAL[2]
+	local domainSize = max - min
+	local SCALE = WORLD_SIZE / domainSize
+	local center = viewport:center()
 
-	love.graphics.translate(love.graphics.getWidth() / 2, love.graphics.getHeight() / 2)
-
+	love.graphics.push("all")
+	love.graphics.translate(center.x, center.y)
 	love.graphics.scale(SCALE, -SCALE)
-	love.graphics.setColor(1, 1, 1, 1)
+
+	love.graphics.setColor(0.15, 0.15, 0.15, 1)
+	love.graphics.setLineWidth(0.5 / SCALE)
+
+	for i = min, max, 1 do
+		love.graphics.line(i, min, i, max)
+		love.graphics.line(min, i, max, i)
+	end
+	love.graphics.setColor(0.3, 0.3, 0.3, 1)
+	love.graphics.setLineWidth(1 / SCALE)
+
+	love.graphics.line(min, 0, max, 0)
+	love.graphics.line(0, min, 0, max)
+	love.graphics.rectangle("line", min, min, domainSize, domainSize)
+
+	love.graphics.setColor(0.36, 0.89, 0.83, 1)
 	love.graphics.setLineWidth(2 / SCALE)
 
 	for _, segment in ipairs(segments) do
@@ -67,4 +96,16 @@ function love.draw()
 	end
 
 	love.graphics.pop()
+
+	love.graphics.setColor(1, 1, 1, 1)
+
+	love.graphics.draw(headerText, (viewport.width - headerText:getWidth()) / 2, (PADDING - headerText:getHeight()) / 2)
+
+	love.graphics.draw(
+		footerText,
+		(viewport.width - footerText:getWidth()) / 2,
+		viewport.height - PADDING + (PADDING - footerText:getHeight()) / 2
+	)
+
+	viewport:finish()
 end
