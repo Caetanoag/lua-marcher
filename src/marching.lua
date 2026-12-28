@@ -1,3 +1,46 @@
+---
+---			1
+---[TL]-----------[TR]
+--- |               |
+--- |               |
+--- |               |
+--4 |               | 2
+--- |               |
+--- |               |
+--- |               |
+---[BL]-----------[BR]
+---         3
+---
+---
+
+---@class Segment
+---@field start Vector2
+---@field finish Vector2
+
+local CASES = {
+	[0] = {},
+	[1] = { { 1, 4 } },
+	[2] = { { 4, 3 } },
+	[3] = { { 1, 3 } },
+	[4] = { { 1, 2 } },
+	[5] = { { 4, 2 } },
+	[7] = { { 2, 3 } },
+}
+local AMBIGUOUS_CASES = {
+	[6] = {
+		[0] = { { 1, 2 }, { 3, 4 } },
+		[1] = { { 1, 4 }, { 2, 3 } },
+	},
+}
+for code = 0, 7 do
+	if CASES[code] then
+		CASES[15 - code] = CASES[code]
+	end
+end
+AMBIGUOUS_CASES[9] = {
+	[0] = AMBIGUOUS_CASES[6][1],
+	[1] = AMBIGUOUS_CASES[6][0],
+}
 ---Implementation of the Marching Squares
 ---algorithm as a reusable class
 ---@class MarchingSquares
