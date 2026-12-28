@@ -29,3 +29,5 @@ function Grid:new(width, height)
 		squares = squares,
 	}, self)
 end
+
+return Grid
