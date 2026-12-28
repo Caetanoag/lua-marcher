@@ -1,3 +1,5 @@
+local Vector2 = require("src.geometry.vector2")
+
 ---
 ---			1
 ---[TL]-----------[TR]
@@ -12,10 +14,6 @@
 ---         3
 ---
 ---
-
----@class Segment
----@field start Vector2
----@field finish Vector2
 
 local CASES = {
 	[0] = {},
@@ -87,5 +85,33 @@ function MarchingSquares:encodeCells(classifiedSamples)
 		end
 	end
 	return result
+end
+
+---@class Segment
+---@field start Vector2
+---@field finish Vector2
+
+---@param x integer Cell column
+---@param y integer Cell row
+---@param edge integer Edge identifier
+---@return Vector2
+function MarchingSquares:getEdgeMidpoint(x, y, edge)
+	local tl = self.samples[y][x]
+	local tr = self.samples[y][x + 1]
+	local bl = self.samples[y + 1][x]
+	local br = self.samples[y + 1][x + 1]
+	local a, b
+	if edge == 1 then
+		a, b = tl, tr
+	elseif edge == 2 then
+		a, b = tr, br
+	elseif edge == 3 then
+		a, b = bl, br
+	elseif edge == 4 then
+		a, b = tl, bl
+	else
+		error(string.format("[ERROR] Invalid edge identifier %s", edge), 2)
+	end
+	return Vector2:new((a.x + b.x) / 2, (a.y + b.y) / 2)
 end
 return MarchingSquares
