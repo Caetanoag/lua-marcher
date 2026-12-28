@@ -1,4 +1,3 @@
-local Grid = require("src.grid")
 local MarchingSquares = require("src.marching")
 local Sampler = require("src.sampler")
 local circleEquation = function(x, y)
@@ -8,7 +7,7 @@ end
 
 local DRAWING_SCALE = 5
 local fieldSampler = Sampler:new()
-local samples = fieldSampler:sample2D(circleEquation, { -3, 3 }, { -3, 3 })
+local samples = fieldSampler:sample2D(circleEquation, { -4, 4 }, { -4, 4 })
 local classifiedSamples = MarchingSquares:new(samples):classifySamples(0)
 
 print(#classifiedSamples)
