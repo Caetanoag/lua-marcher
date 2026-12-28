@@ -42,25 +42,30 @@ local fieldSampler = Sampler:new()
 local samples = fieldSampler:sample2D(metaBallEquation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
 local segments = MarchingSquares:new(samples):extractContour(1)
 
+local function bounceAxis(position, velocity, radius, min, max)
+	if position + radius >= max then
+		return max - radius, -math.abs(velocity)
+	elseif position - radius <= min then
+		return min + radius, math.abs(velocity)
+	end
+
+	return position, velocity
+end
 function love.update(dt)
 	for _, ball in ipairs(balls) do
+		local center = ball.circle.center
+		local radius = ball.circle.radius
+
+		center.x, ball.velocity.x =
+			bounceAxis(center.x, ball.velocity.x, radius, CARTESIAN_INTERVAL[1], CARTESIAN_INTERVAL[2])
+
+		center.y, ball.velocity.y =
+			bounceAxis(center.y, ball.velocity.y, radius, CARTESIAN_INTERVAL[1], CARTESIAN_INTERVAL[2])
 		ball.circle.center = ball.circle.center + ball.velocity * ball.speed * dt
-		if
-			(ball.circle.center.x + ball.circle.radius >= CARTESIAN_INTERVAL[2])
-			or (ball.circle.center.x - ball.circle.radius <= CARTESIAN_INTERVAL[1])
-		then
-			ball.velocity.x = -ball.velocity.x
-		end
-		if
-			(ball.circle.center.y + ball.circle.radius >= CARTESIAN_INTERVAL[2])
-			or (ball.circle.center.y - ball.circle.radius <= CARTESIAN_INTERVAL[1])
-		then
-			ball.velocity.y = -ball.velocity.y
-		end
 	end
 	samples = fieldSampler:sample2D(metaBallEquation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
 
-	segments = MarchingSquares:new(samples):extractContour(1)
+	segments = MarchingSquares:new(samples):extractContour(1, true)
 end
 function love.draw()
 	viewport:begin()
