@@ -126,10 +126,19 @@ function MarchingSquares:getEdgeMidpoint(x, y, edge)
 	return Vector2:new((a.x + b.x) / 2, (a.y + b.y) / 2)
 end
 
-function MarchingSquares:getEdgeLinearPoint(x, y, edge) end
+local function lerp(v1, v2, t)
+	return (1 - t) * v1 + t * v2
+end
+function MarchingSquares:getEdgeLinearPoint(x, y, edge, isovalue)
+	local start, finish = self:getEdgePoints(x, y, edge)
+	local t = (isovalue - start.value) / (finish.value - start.value)
+	return Vector2:new(lerp(start.x, finish.x, t), lerp(start.y, finish.y, t))
+end
 ---@param target number
+---@param linear? boolean
 ---@return Segment[]
-function MarchingSquares:extractContour(target)
+function MarchingSquares:extractContour(target, linear)
+	linear = linear or false
 	local classified = self:classifySamples(target)
 	local encoded = self:encodeCells(classified)
 	local segments = {}
@@ -142,9 +151,14 @@ function MarchingSquares:extractContour(target)
 				for _, pair in ipairs(configuration) do
 					local startEdge = pair[1]
 					local endEdge = pair[2]
-
-					local start = self:getEdgeMidpoint(x, y, startEdge)
-					local finish = self:getEdgeMidpoint(x, y, endEdge)
+					local start, finish
+					if linear then
+						start = self:getEdgeLinearPoint(x, y, startEdge, target)
+						finish = self:getEdgeLinearPoint(x, y, endEdge, target)
+					else
+						start = self:getEdgeMidpoint(x, y, startEdge)
+						finish = self:getEdgeMidpoint(x, y, endEdge)
+					end
 
 					segments[#segments + 1] = {
 						start = start,
