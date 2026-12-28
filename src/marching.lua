@@ -1,4 +1,3 @@
-local Grid = require("src.grid")
 ---Implementation of the Marching Squares
 ---algorithm as a reusable class
 ---@class MarchingSquares
