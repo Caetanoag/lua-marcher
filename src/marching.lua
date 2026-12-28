@@ -114,4 +114,35 @@ function MarchingSquares:getEdgeMidpoint(x, y, edge)
 	end
 	return Vector2:new((a.x + b.x) / 2, (a.y + b.y) / 2)
 end
+
+---@param target number
+---@return Segment[]
+function MarchingSquares:extractContour(target)
+	local classified = self:classifySamples(target)
+	local encoded = self:encodeCells(classified)
+	local segments = {}
+
+	for y = 1, #encoded do
+		for x = 1, #encoded[1] do
+			local cell = encoded[y][x]
+			local configuration = CASES[cell]
+			if configuration then
+				for _, pair in ipairs(configuration) do
+					local startEdge = pair[1]
+					local endEdge = pair[2]
+
+					local start = self:getEdgeMidpoint(x, y, startEdge)
+					local finish = self:getEdgeMidpoint(x, y, endEdge)
+
+					segments[#segments + 1] = {
+						start = start,
+						finish = finish,
+					}
+				end
+			end
+		end
+	end
+
+	return segments
+end
 return MarchingSquares
