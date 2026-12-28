@@ -18,7 +18,14 @@ local INTERPOLATE = true
 
 local WORLD_SIZE = 600
 local PADDING = 40
-
+local COLORS = {
+	background = { 1, 250 / 255, 227 / 255, 1 },
+	contour = { 93 / 255, 183 / 255, 222 / 255, 1 },
+	text = { 7 / 255, 2 / 255, 13 / 255, 1 },
+	grid = { 7 / 255, 2 / 255, 13 / 255, 0.10 },
+	axes = { 7 / 255, 2 / 255, 13 / 255, 0.30 },
+	border = { 7 / 255, 2 / 255, 13 / 255, 0.50 },
+}
 --- ================= METABALLS PRESET ======================
 
 local balls = {
@@ -43,7 +50,7 @@ local footerText = love.graphics.newText(
 )
 local headerText =
 	love.graphics.newText(Fonts.michroma.medium, string.format("Metaballs: %d | Isovalue: %.1f", #balls, ISOVALUE))
-love.graphics.setBackgroundColor(0, 0, 0, 1)
+love.graphics.setBackgroundColor(unpack(COLORS.background))
 
 --- ================= CONTOUR EXTRACTION STATE ===============
 
@@ -76,7 +83,7 @@ function love.draw()
 	love.graphics.scale(SCALE, -SCALE)
 
 	-- Grid
-	love.graphics.setColor(0.15, 0.15, 0.15, 1)
+	love.graphics.setColor(COLORS.grid)
 	love.graphics.setLineWidth(0.5 / SCALE)
 
 	for i = min, max, 1 do
@@ -84,16 +91,27 @@ function love.draw()
 		love.graphics.line(min, i, max, i)
 	end
 
-	-- Coordinate axes and border
-	love.graphics.setColor(0.3, 0.3, 0.3, 1)
+	-- Coordinate axes
+	love.graphics.setColor(COLORS.axes)
 	love.graphics.setLineWidth(1 / SCALE)
 
 	love.graphics.line(min, 0, max, 0)
 	love.graphics.line(0, min, 0, max)
+
+	-- Viewport border
+	love.graphics.setColor(COLORS.border)
 	love.graphics.rectangle("line", min, min, domainSize, domainSize)
 
-	-- Contours
-	love.graphics.setColor(0.36, 0.89, 0.83, 1)
+	-- Contour outline
+	love.graphics.setColor(COLORS.text)
+	love.graphics.setLineWidth(3.5 / SCALE)
+
+	for _, segment in ipairs(segments) do
+		love.graphics.line(segment.start.x, segment.start.y, segment.finish.x, segment.finish.y)
+	end
+
+	-- Contour foreground
+	love.graphics.setColor(COLORS.contour)
 	love.graphics.setLineWidth(2 / SCALE)
 
 	for _, segment in ipairs(segments) do
@@ -103,7 +121,7 @@ function love.draw()
 	love.graphics.pop()
 
 	-- Header and footer
-	love.graphics.setColor(1, 1, 1, 1)
+	love.graphics.setColor(COLORS.text)
 
 	love.graphics.draw(headerText, (viewport.width - headerText:getWidth()) / 2, (PADDING - headerText:getHeight()) / 2)
 
