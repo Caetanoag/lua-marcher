@@ -29,5 +29,21 @@ function MarchingSquares:classifySamples(target)
 	end
 	return result
 end
+---@param classifiedSamples number[][]
+---@return integer[][]
+function MarchingSquares:encodeCells(classifiedSamples)
+	local result = {}
+	for y = 1, #classifiedSamples - 1 do
+		result[y] = {}
+		for x = 1, #classifiedSamples[1] - 1 do
+			local tl = classifiedSamples[y][x]
+			local tr = classifiedSamples[y][x + 1]
+			local bl = classifiedSamples[y + 1][x]
+			local br = classifiedSamples[y + 1][x + 1]
 
+			result[y][x] = tl + 2 * bl + 4 * tr + 8 * br
+		end
+	end
+	return result
+end
 return MarchingSquares
