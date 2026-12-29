@@ -29,10 +29,30 @@ local COLORS = {
 --- ================= METABALLS PRESET ======================
 
 local balls = {
-	{ circle = Circle:new(2.5, Vector2:new(-1.8, 0)), speed = 6, velocity = Vector2:new(-1, 1):normalize() },
-	{ circle = Circle:new(3.1, Vector2:new(1.8, 0)), speed = 4, velocity = Vector2:new(1, -1):normalize() },
-	{ circle = Circle:new(6.4, Vector2:new(3.8, 0)), speed = 6, velocity = Vector2:new(-1, -1):normalize() },
-	{ circle = Circle:new(4.2, Vector2:new(5.0, 0)), speed = 4, velocity = Vector2:new(1, 1):normalize() },
+	{
+		circle = Circle:new(2.5, Vector2:new(-1.8, 0)),
+		speed = 6,
+		velocity = Vector2:new(-1, 1):normalize(),
+		color = { 93 / 255, 183 / 255, 222 / 255, 1 },
+	},
+	{
+		circle = Circle:new(3.1, Vector2:new(1.8, 0)),
+		speed = 4,
+		velocity = Vector2:new(1, -1):normalize(),
+		color = { 224 / 255, 122 / 255, 95 / 255, 1 },
+	},
+	{
+		circle = Circle:new(6.4, Vector2:new(3.8, 0)),
+		speed = 6,
+		velocity = Vector2:new(-1, -1):normalize(),
+		color = { 129 / 255, 178 / 255, 154 / 255, 1 },
+	},
+	{
+		circle = Circle:new(4.2, Vector2:new(5.0, 0)),
+		speed = 4,
+		velocity = Vector2:new(1, 1):normalize(),
+		color = { 155 / 255, 126 / 255, 189 / 255, 1 },
+	},
 }
 
 local metaballs = Metaballs:new(balls, CARTESIAN_INTERVAL)
@@ -64,7 +84,7 @@ function love.update(dt)
 
 	local samples = fieldSampler:sample2D(equation, CARTESIAN_INTERVAL, CARTESIAN_INTERVAL)
 
-	segments = MarchingSquares:new(samples):extractContour(1, true)
+	segments = MarchingSquares:new(samples):extractContour(ISOVALUE, INTERPOLATE)
 end
 
 --- ================= RENDERING =============================
@@ -102,22 +122,25 @@ function love.draw()
 	love.graphics.setColor(COLORS.border)
 	love.graphics.rectangle("line", min, min, domainSize, domainSize)
 
-	-- Contour outline
-	love.graphics.setColor(COLORS.text)
-	love.graphics.setLineWidth(3.5 / SCALE)
+	-- -- Contour outline
+	-- love.graphics.setColor(COLORS.text)
+	-- love.graphics.setLineWidth(3.5 / SCALE)
 
-	for _, segment in ipairs(segments) do
-		love.graphics.line(segment.start.x, segment.start.y, segment.finish.x, segment.finish.y)
-	end
+	-- for _, segment in ipairs(segments) do
+	-- 	love.graphics.line(segment.start.x, segment.start.y, segment.finish.x, segment.finish.y)
+	-- end
 
 	-- Contour foreground
-	love.graphics.setColor(COLORS.contour)
 	love.graphics.setLineWidth(2 / SCALE)
 
 	for _, segment in ipairs(segments) do
+		local x = (segment.start.x + segment.finish.x) / 2
+		local y = (segment.start.y + segment.finish.y) / 2
+
+		love.graphics.setColor(metaballs:getColorAt(x, y))
+
 		love.graphics.line(segment.start.x, segment.start.y, segment.finish.x, segment.finish.y)
 	end
-
 	love.graphics.pop()
 
 	-- Header and footer
