@@ -2,6 +2,7 @@
 ---@field circle Circle
 ---@field speed number
 ---@field velocity Vector2
+---@field color number[]
 
 ---@class Metaballs
 ---@field balls Metaball[]
@@ -67,4 +68,36 @@ function Metaballs:update(dt)
 	end
 end
 
+---Returns the blended color at a given position.
+---@param x number
+---@param y number
+---@return number[]
+function Metaballs:getColorAt(x, y)
+	local r, g, b = 0, 0, 0
+	local totalWeight = 0
+
+	for _, ball in ipairs(self.balls) do
+		local dx = x - ball.circle.center.x
+		local dy = y - ball.circle.center.y
+
+		local weight = ball.circle.radius ^ 2 / (dx ^ 2 + dy ^ 2 + 1e-6)
+
+		r = r + ball.color[1] * weight
+		g = g + ball.color[2] * weight
+		b = b + ball.color[3] * weight
+
+		totalWeight = totalWeight + weight
+	end
+
+	if totalWeight == 0 then
+		return { 0, 0, 0, 1 }
+	end
+
+	return {
+		r / totalWeight,
+		g / totalWeight,
+		b / totalWeight,
+		1,
+	}
+end
 return Metaballs
